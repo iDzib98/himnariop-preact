@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'preact/hooks';
 import { storage } from '../services/storage';
-import type { ColorOption, FontSize, FontFamily, Theme } from '../types/himno';
+import type { ColorOption, FontFamily, Theme } from '../types/himno';
 
 export function useSettings() {
   const [settings, setSettings] = useState(() => storage.getSettings());
@@ -13,8 +13,7 @@ export function useSettings() {
     storage.color = color;
   }, []);
 
-  const updateFontSize = useCallback((fontSize: FontSize, fontSizeValue: number) => {
-    storage.fontSize = fontSize;
+  const updateFontSize = useCallback((fontSizeValue: number) => {
     storage.fontSizeValue = fontSizeValue;
   }, []);
 

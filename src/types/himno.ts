@@ -71,7 +71,7 @@ export type Theme = 'light' | 'dark' | 'sepia' | 'oled';
 
 export interface Settings {
   color: ColorOption;
-  fontSize: FontSize;
+  /** Índice dentro de CONTENT_FONT_SIZES. */
   fontSizeValue: number;
   fontFamily: FontFamily;
   theme: Theme;

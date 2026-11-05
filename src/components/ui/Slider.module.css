@@ -14,6 +14,26 @@
   padding: var(--space-sm) 0;
 }
 
+.marks {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--space-sm) + 2px);
+  height: 0;
+  pointer-events: none;
+}
+
+.mark {
+  position: absolute;
+  top: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-full);
+  background-color: var(--on-surface);
+  opacity: 0.35;
+  transform: translate(-50%, -50%);
+}
+
 .input {
   -webkit-appearance: none;
   appearance: none;

@@ -98,6 +98,7 @@
   padding: 80px var(--space-lg) calc(140px + 64px);
   max-width: 800px;
   margin: 0 auto;
+  font-size: var(--content-font-size);
 }
 
 @media (min-width: 768px) {

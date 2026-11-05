@@ -21,12 +21,13 @@ import { UpdateDialog } from './components/update/UpdateDialog';
 import { getReturnTo, setReturnTo } from './services/ordenStorage';
 import { hasNewVersion } from './services/versionService';
 import { APP_VERSION } from './data/changelog';
+import { getContentFontSize, getUiFontSize } from './data/fontSizes';
 import './styles/reset.css';
 import './styles/variables.css';
 
 export function App() {
   const { navigate, section, hymnNumber, bibleBook, bibleChapter, bibleStartVerse, bibleEndVerse, ordenId, ordenEditing, showIglesias, joinChurchCode, songId, songTv, songEditing } = useHashRoute();
-  const { theme, fontFamily, fontSize, color } = useSettings();
+  const { theme, fontFamily, fontSizeValue, color } = useSettings();
 
   const [himnarioSearch, setHimnarioSearch] = useState('');
   const [bibliaSearch, setBibliaSearch] = useState('');
@@ -55,17 +56,10 @@ export function App() {
       'monospace': 'var(--font-family-mono)'
     };
     document.documentElement.style.setProperty('--font-family', fontFamilyMap[fontFamily] || fontFamilyMap['sans-serif']);
-    document.body.className = fontSize;
-
-    const fontSizeMap: Record<string, string> = {
-      'small': '12px',
-      'medium': '16px',
-      'large': '18px',
-      'x-large': '24px',
-      'xx-large': '32px'
-    };
-    document.documentElement.style.fontSize = fontSizeMap[fontSize] || '16px';
-  }, [theme, fontFamily, fontSize]);
+    document.documentElement.style.setProperty('--content-font-size', `${getContentFontSize(fontSizeValue)}px`);
+    document.documentElement.style.fontSize = `${getUiFontSize(fontSizeValue)}px`;
+    document.documentElement.dataset.fontSizeValue = String(fontSizeValue);
+  }, [theme, fontFamily, fontSizeValue]);
 
   const handleNavigate = (path: string) => {
     setReturnTo(null);
@@ -162,7 +156,7 @@ export function App() {
         return <FavoritesView onNavigate={handleNavigate} searchQuery={favoritosSearch} onSearchChange={setFavoritosSearch} />;
 
       case 'configuracion':
-        return <SettingsView onNavigate={handleNavigate} searchQuery={configuracionSearch} />;
+        return <SettingsView onNavigate={handleNavigate} searchQuery={configuracionSearch} onSearchChange={setConfiguracionSearch} />;
 
       case 'canto':
         if (songTv && songId) {

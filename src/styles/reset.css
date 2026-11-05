@@ -24,13 +24,6 @@ body {
   transition: background-color var(--transition-normal), color var(--transition-normal);
 }
 
-/* Font size classes */
-body.small { font-size: var(--font-size-small); }
-body.medium { font-size: var(--font-size-medium); }
-body.large { font-size: var(--font-size-large); }
-body.x-large { font-size: var(--font-size-x-large); }
-body.xx-large { font-size: var(--font-size-xx-large); }
-
 #app {
   min-height: 100vh;
   display: flex;

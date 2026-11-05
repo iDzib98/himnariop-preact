@@ -1,19 +1,18 @@
 import { useState, useEffect } from 'preact/hooks';
-import { Slider } from '../ui/Slider';
 import { useSettings } from '../../hooks/useSettings';
-import type { ColorOption, FontSize, FontFamily, Theme } from '../../types/himno';
+import type { ColorOption, FontFamily, Theme } from '../../types/himno';
+import { FontSizePicker } from './FontSizePicker';
 import { BIBLE_VERSIONS } from '../../data/bibleVersions';
 import { CHANGELOG, APP_VERSION } from '../../data/changelog';
-import { ChevronLeftIcon, GoogleIcon, ChurchIcon, CopyIcon } from '../ui/Icons';
+import { GoogleIcon, ChurchIcon, CopyIcon, SearchIcon, CloseIcon } from '../ui/Icons';
 import { signInWithGoogle, signOut, getCurrentUser, onAuthChange } from '../../services/authService';
 import styles from './SettingsView.module.css';
 
 interface SettingsViewProps {
   onNavigate: (path: string) => void;
   searchQuery?: string;
+  onSearchChange?: (value: string) => void;
 }
-
-const LARGE_FONT_CLASSES = ['x-large', 'xx-large'];
 
 const COLORS: { value: ColorOption; label: string; hex: string }[] = [
   { value: 'black', label: 'Negro', hex: '#000000' },
@@ -63,11 +62,10 @@ const SECTION_LABELS: { key: string; label: string; keywords: string[] }[] = [
   { key: 'contact', label: 'Contacto y Donaciones', keywords: ['contacto', 'donación', 'donacion', 'donar'] },
 ];
 
-export function SettingsView({ onNavigate, searchQuery = '' }: SettingsViewProps) {
+export function SettingsView({ onNavigate, searchQuery = '', onSearchChange }: SettingsViewProps) {
   const { color, fontSizeValue, fontFamily, theme, bibleVersion, updateColor, updateFontSize, updateFontFamily, updateTheme, updateBibleVersion } = useSettings();
   const [tempColor, setTempColor] = useState(color);
   const [tempFontSize, setTempFontSize] = useState(fontSizeValue);
-  const [isLargeFont, setIsLargeFont] = useState(false);
   const [user, setUser] = useState(getCurrentUser());
   const [uidCopied, setUidCopied] = useState(false);
 
@@ -77,22 +75,7 @@ export function SettingsView({ onNavigate, searchQuery = '' }: SettingsViewProps
     });
   }, []);
 
-  useEffect(() => {
-    const checkFontSize = () => {
-      const body = document.body;
-      const hasLargeFont = LARGE_FONT_CLASSES.some(cls => body.classList.contains(cls));
-      setIsLargeFont(hasLargeFont);
-    };
-
-    checkFontSize();
-
-    const observer = new MutationObserver(checkFontSize);
-    observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-
-    return () => observer.disconnect();
-  }, []);
-
-  const query = searchQuery.toLowerCase().trim();
+  const query = (searchQuery || '').toLowerCase().trim();
   const matchesSearch = (key: string) => {
     if (!query) return true;
     const section = SECTION_LABELS.find(s => s.key === key);
@@ -108,8 +91,7 @@ export function SettingsView({ onNavigate, searchQuery = '' }: SettingsViewProps
 
   const handleFontSizeChange = (value: number) => {
     setTempFontSize(value);
-    const sizes: FontSize[] = ['small', 'medium', 'large', 'x-large', 'xx-large'];
-    updateFontSize(sizes[value], value);
+    updateFontSize(value);
   };
 
   const handleFontFamilyChange = (family: FontFamily) => {
@@ -121,12 +103,25 @@ export function SettingsView({ onNavigate, searchQuery = '' }: SettingsViewProps
   };
 
   return (
-    <div class={`${styles.container} ${isLargeFont ? styles.largeFont : ''}`} data-theme={theme}>
-      <header class={`${styles.header} ${styles.mobilePageHeader} ${styles[color]}`}>
-        <button class={styles.backBtn} onClick={() => onNavigate('home')}>
-          <ChevronLeftIcon size={24} />
-        </button>
-        <h1 class={styles.pageTitle}>Configuración</h1>
+    <div class={styles.container} data-theme={theme}>
+      <header class={`${styles.mobileSearchHeader} ${styles[color]}`}>
+        <form class={styles.searchForm} onSubmit={(e) => { e.preventDefault(); }}>
+          <div class={styles.searchWrapper}>
+            <SearchIcon size={24} className={styles.searchIcon} />
+            <input
+              type="text"
+              placeholder="Buscar en configuración..."
+              value={searchQuery}
+              onInput={(e) => onSearchChange?.((e.target as HTMLInputElement).value)}
+              class={styles.searchInput}
+            />
+            {searchQuery && (
+              <button type="button" class={styles.clearBtn} onClick={() => onSearchChange?.('')}>
+                <CloseIcon size={20} />
+              </button>
+            )}
+          </div>
+        </form>
       </header>
 
       <main class={styles.main}>
@@ -180,15 +175,7 @@ export function SettingsView({ onNavigate, searchQuery = '' }: SettingsViewProps
         {matchesSearch('fontSize') && (
           <div class={styles.section}>
             <h3 class={styles.sectionTitle}>Tamaño de Letra</h3>
-            <Slider
-              value={tempFontSize}
-              min={0}
-              max={4}
-              step={1}
-              onChange={handleFontSizeChange}
-              showLabels
-              labels={['Chico', '', '', '', 'Grande']}
-            />
+            <FontSizePicker value={tempFontSize} onChange={handleFontSizeChange} />
           </div>
         )}
 

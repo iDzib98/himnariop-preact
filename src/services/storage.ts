@@ -1,10 +1,16 @@
-import type { Settings, ColorOption, FontSize, FontFamily, Theme } from '../types/himno';
+import type { Settings, ColorOption, FontFamily, Theme } from '../types/himno';
 import { DEFAULT_BIBLE_VERSION } from '../data/bibleVersions';
+import {
+  DEFAULT_FONT_SIZE_INDEX,
+  clampFontSizeIndex,
+  migrateLegacyFontSize
+} from '../data/fontSizes';
 
 const KEYS = {
   COLOR: 'color',
   FONT_SIZE: 'fontSize',
   FONT_SIZE_VALUE: 'fontSizeValue',
+  FONT_SIZE_SCALE_VERSION: 'fontSizeScaleVersion',
   FONT_FAMILY: 'fontFamily',
   THEME: 'theme',
   BIBLE_VERSION: 'bibleVersion',
@@ -13,10 +19,11 @@ const KEYS = {
   CACHE_META: 'cache_meta'
 } as const;
 
+const FONT_SIZE_SCALE_VERSION = 2;
+
 const DEFAULTS: Settings = {
   color: 'indigo',
-  fontSize: 'large',
-  fontSizeValue: 2,
+  fontSizeValue: DEFAULT_FONT_SIZE_INDEX,
   fontFamily: 'sans-serif',
   theme: 'dark',
   bibleVersion: DEFAULT_BIBLE_VERSION,
@@ -60,19 +67,50 @@ class StorageService {
     this.notifySettings();
   }
 
-  get fontSize(): FontSize {
-    return this.getItem(KEYS.FONT_SIZE, DEFAULTS.fontSize);
-  }
-  set fontSize(value: FontSize) {
-    this.setItem(KEYS.FONT_SIZE, value);
-    this.notifySettings();
+  private migrateFontSizeScale(): number {
+    const storedVersion = localStorage.getItem(KEYS.FONT_SIZE_SCALE_VERSION);
+
+    if (storedVersion === String(FONT_SIZE_SCALE_VERSION)) {
+      return clampFontSizeIndex(this.getItem(KEYS.FONT_SIZE_VALUE, DEFAULTS.fontSizeValue));
+    }
+
+    const rawLegacyName = localStorage.getItem(KEYS.FONT_SIZE);
+    const rawLegacyValue = localStorage.getItem(KEYS.FONT_SIZE_VALUE);
+
+    let legacyName: string | null = null;
+    let legacyValue: number | null = null;
+
+    if (rawLegacyName !== null) {
+      try {
+        const parsed = JSON.parse(rawLegacyName);
+        legacyName = typeof parsed === 'string' ? parsed : null;
+      } catch {
+        legacyName = rawLegacyName;
+      }
+    }
+
+    if (rawLegacyValue !== null) {
+      try {
+        const parsed = JSON.parse(rawLegacyValue);
+        legacyValue = typeof parsed === 'number' && Number.isFinite(parsed) ? parsed : null;
+      } catch {
+        const parsed = Number(rawLegacyValue);
+        legacyValue = Number.isFinite(parsed) ? parsed : null;
+      }
+    }
+
+    const migratedValue = migrateLegacyFontSize(legacyName, legacyValue);
+    this.setItem(KEYS.FONT_SIZE_VALUE, migratedValue);
+    this.setItem(KEYS.FONT_SIZE_SCALE_VERSION, FONT_SIZE_SCALE_VERSION);
+    return migratedValue;
   }
 
   get fontSizeValue(): number {
-    return this.getItem(KEYS.FONT_SIZE_VALUE, DEFAULTS.fontSizeValue);
+    return this.migrateFontSizeScale();
   }
   set fontSizeValue(value: number) {
-    this.setItem(KEYS.FONT_SIZE_VALUE, value);
+    this.setItem(KEYS.FONT_SIZE_VALUE, clampFontSizeIndex(value));
+    this.setItem(KEYS.FONT_SIZE_SCALE_VERSION, FONT_SIZE_SCALE_VERSION);
     this.notifySettings();
   }
 
@@ -145,7 +183,6 @@ class StorageService {
   getSettings(): Settings {
     return {
       color: this.color,
-      fontSize: this.fontSize,
       fontSizeValue: this.fontSizeValue,
       fontFamily: this.fontFamily,
       theme: this.theme,
@@ -155,8 +192,7 @@ class StorageService {
 
   initializeDefaults(): void {
     if (!localStorage.getItem(KEYS.COLOR)) this.color = DEFAULTS.color;
-    if (!localStorage.getItem(KEYS.FONT_SIZE)) this.fontSize = DEFAULTS.fontSize;
-    if (!localStorage.getItem(KEYS.FONT_SIZE_VALUE)) this.fontSizeValue = DEFAULTS.fontSizeValue;
+    this.migrateFontSizeScale();
     if (!localStorage.getItem(KEYS.FONT_FAMILY)) this.fontFamily = DEFAULTS.fontFamily;
     if (!localStorage.getItem(KEYS.THEME)) this.theme = DEFAULTS.theme;
   }

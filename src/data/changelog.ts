@@ -6,6 +6,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.2.0',
+    date: '2026-11-04',
+    changes: [
+      'Rediseño del sistema de tamaño de letra con 13 pasos (12 px a 36 px) y migración automática de valores anteriores',
+      'Eliminación del doble escalado para evitar saltos bruscos en tamaños superiores al predeterminado',
+      'Barra de búsqueda en la página de Configuración con diseño consistente con el resto de pestañas',
+      'Mejoras en el visor de partituras: audio integrado, descarga, impresión y menú de opciones',
+    ],
+  },
+  {
     version: '2.1.2',
     date: '2026-07-19',
     changes: [
@@ -68,4 +78,4 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
 ];
 
-export const APP_VERSION = '2.1.2';
+export const APP_VERSION = '2.2.0';

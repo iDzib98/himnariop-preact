@@ -55,6 +55,9 @@
   --font-size-x-large: 1.5rem;
   --font-size-xx-large: 2rem;
 
+  /* Tamaño del texto de contenido; se actualiza desde App.tsx. */
+  --content-font-size: 20px;
+
   /* Spacing */
   --space-xs: 4px;
   --space-sm: 8px;

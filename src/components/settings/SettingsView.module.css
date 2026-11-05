@@ -6,10 +6,6 @@
   color: var(--on-background);
 }
 
-.largeFont {
-  font-size: 1.2em;
-}
-
 .header {
   position: fixed;
   top: 0;
@@ -228,14 +224,77 @@
   /* Visible on mobile, hidden on desktop where TabBar shows the title */
 }
 
-@media (min-width: 768px) {
-  .mobilePageHeader {
-    display: none;
-  }
+.mobileSearchHeader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: var(--shadow-2);
+}
 
-  .main {
-    padding-top: 56px;
-    max-width: 900px;
+.searchForm {
+  flex: 1;
+  max-width: 600px;
+}
+
+.searchWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 16px;
+  color: rgba(255, 255, 255, 0.7);
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  padding: 8px 24px;
+  padding-left: 44px;
+  background-color: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 9999px;
+  color: white;
+  font-size: 16px;
+  transition: all var(--transition-fast);
+}
+
+.searchInput::placeholder {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 16px;
+}
+
+.searchInput:focus {
+  outline: none;
+  background-color: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.clearBtn {
+  position: absolute;
+  right: 8px;
+  padding: 4px;
+  color: rgba(255, 255, 255, 0.7);
+  border-radius: 9999px;
+  transition: color var(--transition-fast);
+}
+
+.clearBtn:hover {
+  color: white;
+}
+
+@media (min-width: 768px) {
+  .mobileSearchHeader {
+    display: none;
   }
 }
 

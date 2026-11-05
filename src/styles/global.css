@@ -12,26 +12,6 @@
     text-align: end;
 }
 
-.small {
-    font-size: small;
-}
-
-.medium {
-    font-size: medium;
-}
-
-.large {
-    font-size: large;
-}
-
-.x-large {
-    font-size: x-large;
-}
-
-.xx-large {
-    font-size: xx-large;
-}
-
 .monospace {
     font-family: 'Courier New', Courier, monospace;
 }

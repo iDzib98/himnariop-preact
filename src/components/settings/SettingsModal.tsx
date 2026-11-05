@@ -1,17 +1,16 @@
-import { useState, useEffect } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { Modal } from '../ui/Modal';
-import { Slider } from '../ui/Slider';
 import { Button } from '../ui/Button';
 import { useSettings } from '../../hooks/useSettings';
-import type { ColorOption, FontSize, FontFamily, Theme } from '../../types/himno';
+import type { ColorOption, FontFamily, Theme } from '../../types/himno';
+import { isLargeFontSize } from '../../data/fontSizes';
+import { FontSizePicker } from './FontSizePicker';
 import styles from './SettingsModal.module.css';
 
 interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
-
-const LARGE_FONT_CLASSES = ['x-large', 'xx-large'];
 
 const COLORS: { value: ColorOption; label: string; hex: string }[] = [
   { value: 'black', label: 'Negro', hex: '#000000' },
@@ -53,22 +52,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   const { color, fontSizeValue, fontFamily, theme, updateColor, updateFontSize, updateFontFamily, updateTheme } = useSettings();
   const [tempColor, setTempColor] = useState(color);
   const [tempFontSize, setTempFontSize] = useState(fontSizeValue);
-  const [isLargeFont, setIsLargeFont] = useState(false);
-
-  useEffect(() => {
-    const checkFontSize = () => {
-      const body = document.body;
-      const hasLargeFont = LARGE_FONT_CLASSES.some(cls => body.classList.contains(cls));
-      setIsLargeFont(hasLargeFont);
-    };
-
-    checkFontSize();
-
-    const observer = new MutationObserver(checkFontSize);
-    observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-
-    return () => observer.disconnect();
-  }, []);
+  const largeFont = isLargeFontSize(fontSizeValue);
 
   const handleColorChange = (newColor: string) => {
     setTempColor(newColor as ColorOption);
@@ -77,8 +61,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
 
   const handleFontSizeChange = (value: number) => {
     setTempFontSize(value);
-    const sizes: FontSize[] = ['small', 'medium', 'large', 'x-large', 'xx-large'];
-    updateFontSize(sizes[value], value);
+    updateFontSize(value);
   };
 
   const handleFontFamilyChange = (family: FontFamily) => {
@@ -90,7 +73,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Ajustes" className={isLargeFont ? styles.largeFont : ''}>
+    <Modal isOpen={isOpen} onClose={onClose} title="Ajustes" className={largeFont ? styles.largeFont : ''}>
       <div class={styles.section}>
         <h3 class={styles.sectionTitle}>Tema</h3>
         <div class={styles.themePicker}>
@@ -136,15 +119,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
 
       <div class={styles.section}>
         <h3 class={styles.sectionTitle}>Tamaño de Letra</h3>
-        <Slider
-          value={tempFontSize}
-          min={0}
-          max={4}
-          step={1}
-          onChange={handleFontSizeChange}
-          showLabels
-          labels={['Chico', '', '', '', 'Grande']}
-        />
+        <FontSizePicker value={tempFontSize} onChange={handleFontSizeChange} />
       </div>
 
       <div class={styles.section}>

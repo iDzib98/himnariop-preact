@@ -185,6 +185,7 @@
 
 .verses {
   padding: var(--space-lg);
+  font-size: var(--content-font-size);
 }
 
 .chapterHeading {
