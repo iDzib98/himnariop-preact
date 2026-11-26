@@ -84,7 +84,13 @@
 
 .verseSlide {
   text-align: left;
-  align-items: flex-start;
+  align-items: center;
+  flex-direction: column;
+}
+
+.verseContent {
+  max-width: 680px;
+  width: 100%;
 }
 
 .slideLine {
@@ -92,7 +98,6 @@
   font-weight: 700;
   line-height: 1.4;
   margin: 0 0 8px 0;
-  max-width: 680px;
   text-align: left;
 }
 

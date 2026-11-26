@@ -12,7 +12,7 @@ interface AyudaTvModeProps {
 
 const SLIDE_WIDTH = 800;
 
-const CHARS_PER_LINE = 25;
+const CHARS_PER_LINE = 20;
 const MAX_LINES_PER_SLIDE = 8;
 const UI_HIDE_DELAY = 1000;
 
@@ -250,9 +250,11 @@ export function AyudaTvMode({ ayuda, onClose, theme }: AyudaTvModeProps) {
     const chunk = contentSlides[slide - 1];
     return (
       <div class={`${styles.slide} ${styles.verseSlide}`}>
-        {chunk.map((line, i) => (
-          <p key={i} class={styles.slideLine}>{line}</p>
-        ))}
+        <div class={styles.verseContent}>
+          {chunk.map((line, i) => (
+            <p key={i} class={styles.slideLine}>{line}</p>
+          ))}
+        </div>
       </div>
     );
   };
