@@ -3,7 +3,7 @@ import { fetchHimnos } from '../../services/api';
 import { CATEGORIAS } from '../../data/categorias';
 import type { Himno, UserSong } from '../../types/himno';
 import type { Church } from '../../types/orden';
-import { SearchIcon, CloseIcon, ChevronDownIcon, StarIcon, PlusIcon, MusicNoteIcon } from '../ui/Icons';
+import { SearchIcon, CloseIcon, ChevronDownIcon, StarIcon, PlusIcon, MusicNoteIcon, InfoIcon } from '../ui/Icons';
 import { useSettings } from '../../hooks/useSettings';
 import { useFavorites } from '../../hooks/useFavorites';
 import { getUserSongs } from '../../services/userSongStorage';
@@ -475,6 +475,19 @@ export function Home({ searchQuery, onSearchChange, onNavigate, navigate }: Home
                 ))}
               </div>
             ))}
+          </div>
+        )}
+
+        {himnos !== null && (
+          <div class={styles.ayudasSection}>
+            <button
+              class={`${styles.ayudasBtn} ${styles[color]}`}
+              onClick={() => navigate('ayudas')}
+            >
+              <InfoIcon size={24} />
+              <span class={styles.ayudasBtnTitle}>Ayudas Litúrgicas</span>
+              <span class={styles.ayudasBtnSubtitle}>Credo, Padre Nuestro, Doxología y más</span>
+            </button>
           </div>
         )}
 

@@ -6,6 +6,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.3.0',
+    date: '2026-11-25',
+    changes: [
+      'Nueva sección de Ayudas Litúrgicas con 6 textos: Padrenuestro, Diez Mandamientos, Gran Mandamiento, Credo de los Apóstoles, Credo Niceno y Bienaventuranzas',
+      'Vista de lectura con modo TV para proyección y función de impresión',
+      'Acceso desde la página de inicio mediante tarjeta dedicada',
+    ],
+  },
+  {
     version: '2.2.0',
     date: '2026-11-04',
     changes: [
@@ -78,4 +87,4 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
 ];
 
-export const APP_VERSION = '2.2.0';
+export const APP_VERSION = '2.3.0';

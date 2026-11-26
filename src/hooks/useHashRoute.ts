@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'preact/hooks';
 
-export type Section = 'himnario' | 'biblia' | 'orden' | 'favoritos' | 'configuracion' | 'canto';
+export type Section = 'himnario' | 'biblia' | 'orden' | 'favoritos' | 'configuracion' | 'canto' | 'ayudas';
 
 export function useHashRoute() {
   const [route, setRoute] = useState<string>(() => {
@@ -34,7 +34,7 @@ export function useHashRoute() {
     return null;
   })();
 
-  const isHome = baseRoute === 'home' || baseRoute === '' || (hymnNumber === null && baseRoute !== 'biblia' && baseRoute !== 'orden' && baseRoute !== 'favoritos' && baseRoute !== 'configuracion' && baseRoute !== 'canto');
+  const isHome = baseRoute === 'home' || baseRoute === '' || (hymnNumber === null && baseRoute !== 'biblia' && baseRoute !== 'orden' && baseRoute !== 'favoritos' && baseRoute !== 'configuracion' && baseRoute !== 'canto' && baseRoute !== 'ayudas');
 
   const section: Section = (() => {
     if (baseRoute === 'biblia') return 'biblia';
@@ -42,6 +42,7 @@ export function useHashRoute() {
     if (baseRoute === 'favoritos') return 'favoritos';
     if (baseRoute === 'configuracion') return 'configuracion';
     if (baseRoute === 'canto') return 'canto';
+    if (baseRoute === 'ayudas') return 'ayudas';
     return 'himnario';
   })();
 
@@ -58,6 +59,9 @@ export function useHashRoute() {
   const songId = section === 'canto' && parts.length >= 2 ? parts[1] : undefined;
   const songTv = section === 'canto' && songId && parts.length >= 3 && parts[2] === 'tv';
   const songEditing = section === 'canto' && songId && parts.length >= 3 && parts[2] === 'editar';
+
+  const ayudaId = section === 'ayudas' && parts.length >= 2 ? parts[1] : undefined;
+  const ayudaTv = section === 'ayudas' && ayudaId && parts.length >= 3 && parts[2] === 'tv';
 
   return {
     route,
@@ -76,5 +80,7 @@ export function useHashRoute() {
     songId,
     songTv,
     songEditing,
+    ayudaId,
+    ayudaTv,
   };
 }

@@ -12,6 +12,13 @@ export interface Himno {
   versos: Verso[];
 }
 
+export interface AyudaLiturgica {
+  id: string;
+  titulo: string;
+  referencia: string;
+  texto: string[];
+}
+
 export interface Categoria {
   titulo: string;
   grupos: Grupo[];
