@@ -6,6 +6,13 @@
   color: var(--on-background);
 }
 
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow-y: auto;
+}
+
 .loading,
 .error {
   display: flex;

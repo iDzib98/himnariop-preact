@@ -10,8 +10,7 @@ import { BibleChapter } from './components/bible/BibleChapter';
 import { TabBar } from './components/ui/TabBar';
 import { FavoritesView } from './components/settings/FavoritesView';
 import { SettingsView } from './components/settings/SettingsView';
-import { AyudasHome } from './components/ayudas/AyudasHome';
-import { AyudaView } from './components/ayudas/AyudaView';
+
 import { WorshipOrderHome } from './components/orden/WorshipOrderHome';
 import { WorshipOrderView } from './components/orden/WorshipOrderView';
 import { WorshipOrderEditor } from './components/orden/WorshipOrderEditor';
@@ -28,7 +27,7 @@ import './styles/reset.css';
 import './styles/variables.css';
 
 export function App() {
-  const { navigate, section, hymnNumber, bibleBook, bibleChapter, bibleStartVerse, bibleEndVerse, ordenId, ordenEditing, showIglesias, joinChurchCode, songId, songTv, songEditing, ayudaId } = useHashRoute();
+  const { navigate, section, hymnNumber, bibleBook, bibleChapter, bibleStartVerse, bibleEndVerse, ordenId, ordenEditing, showIglesias, joinChurchCode, songId, songTv, songEditing } = useHashRoute();
   const { theme, fontFamily, fontSizeValue, color } = useSettings();
 
   const [himnarioSearch, setHimnarioSearch] = useState('');
@@ -36,7 +35,6 @@ export function App() {
   const [cultosSearch, setCultosSearch] = useState('');
   const [favoritosSearch, setFavoritosSearch] = useState('');
   const [configuracionSearch, setConfiguracionSearch] = useState('');
-  const [ayudasSearch, setAyudasSearch] = useState('');
   const [showUpdate, setShowUpdate] = useState(false);
 
   useEffect(() => {
@@ -115,14 +113,6 @@ export function App() {
         showSearch: true,
       };
     }
-    if (section === 'ayudas') {
-      return {
-        searchValue: ayudasSearch,
-        onSearchChange: setAyudasSearch,
-        searchPlaceholder: 'Buscar ayuda litúrgica...',
-        showSearch: true,
-      };
-    }
     return { showSearch: false };
   };
 
@@ -169,24 +159,6 @@ export function App() {
       case 'configuracion':
         return <SettingsView onNavigate={handleNavigate} searchQuery={configuracionSearch} onSearchChange={setConfiguracionSearch} />;
 
-      case 'ayudas':
-        if (ayudaId) {
-          return (
-            <AyudaView
-              id={ayudaId}
-              onNavigateHome={() => handleNavigate('ayudas')}
-              returnTo={returnTo || undefined}
-            />
-          );
-        }
-        return (
-          <AyudasHome
-            searchQuery={ayudasSearch}
-            onSearchChange={setAyudasSearch}
-            onNavigate={(id) => handleNavigate(`ayudas/${id}`)}
-          />
-        );
-
       case 'canto':
         if (songTv && songId) {
           return <UserSongTvWrapper songId={songId} navigate={handleNavigate} />;
@@ -221,7 +193,7 @@ export function App() {
     }
   };
 
-  const hideNav = (section === 'himnario' && hymnNumber !== null) || (section === 'biblia' && bibleBook && bibleChapter) || (section === 'orden' && !!ordenId) || (section === 'canto' && !!songId) || (section === 'ayudas' && !!ayudaId);
+  const hideNav = (section === 'himnario' && hymnNumber !== null) || (section === 'biblia' && bibleBook && bibleChapter) || (section === 'orden' && !!ordenId) || (section === 'canto' && !!songId);
 
   return (
     <>

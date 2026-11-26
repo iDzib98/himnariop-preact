@@ -4,7 +4,6 @@ import type { AyudaLiturgica } from '../../types/himno';
 import { useSettings } from '../../hooks/useSettings';
 import { AyudaTvMode } from './AyudaTvMode';
 import {
-  ChevronLeftIcon,
   PrintIcon,
   TvIcon,
   CloseIcon
@@ -13,11 +12,12 @@ import styles from './AyudaView.module.css';
 
 interface AyudaViewProps {
   id: string;
-  onNavigateHome: () => void;
+  onNavigateHome?: () => void;
   returnTo?: string;
+  onClose?: () => void;
 }
 
-export function AyudaView({ id, onNavigateHome, returnTo }: AyudaViewProps) {
+export function AyudaView({ id, onNavigateHome, returnTo, onClose }: AyudaViewProps) {
   const [ayuda, setAyuda] = useState<AyudaLiturgica | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -59,12 +59,14 @@ export function AyudaView({ id, onNavigateHome, returnTo }: AyudaViewProps) {
     );
   }
 
+  const isOverlay = !!onClose;
+
   return (
-    <div class={styles.container} data-theme={theme}>
+    <div class={`${styles.container} ${isOverlay ? styles.overlay : ''}`} data-theme={theme}>
       <header class={`${styles.header} ${styles[color]}`}>
         <div class={styles.headerLeft}>
-          <button class={styles.iconBtn} onClick={() => returnTo ? (window.location.hash = returnTo) : onNavigateHome()} title={returnTo ? 'Cerrar' : 'Inicio'}>
-            {returnTo ? <CloseIcon size={24} /> : <ChevronLeftIcon size={24} />}
+          <button class={styles.iconBtn} onClick={() => onClose ? onClose() : (returnTo ? (window.location.hash = returnTo) : onNavigateHome?.())} title="Cerrar">
+            <CloseIcon size={24} />
           </button>
         </div>
         <div class={styles.headerCenter}>

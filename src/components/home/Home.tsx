@@ -1,11 +1,13 @@
 import { useState, useEffect, useRef } from 'preact/hooks';
 import { fetchHimnos } from '../../services/api';
 import { CATEGORIAS } from '../../data/categorias';
+import { AYUDAS_LITURGICAS } from '../../data/ayudasLiturgicas';
 import type { Himno, UserSong } from '../../types/himno';
 import type { Church } from '../../types/orden';
-import { SearchIcon, CloseIcon, ChevronDownIcon, StarIcon, PlusIcon, MusicNoteIcon, InfoIcon } from '../ui/Icons';
+import { SearchIcon, CloseIcon, ChevronDownIcon, StarIcon, PlusIcon, MusicNoteIcon } from '../ui/Icons';
 import { useSettings } from '../../hooks/useSettings';
 import { useFavorites } from '../../hooks/useFavorites';
+import { AyudaView } from '../ayudas/AyudaView';
 import { getUserSongs } from '../../services/userSongStorage';
 import { getCurrentUser } from '../../services/authService';
 import { getMyCloudSongs, getChurchApprovedSongs } from '../../services/cloudSongService';
@@ -23,6 +25,8 @@ interface HomeProps {
 export function Home({ searchQuery, onSearchChange, onNavigate, navigate }: HomeProps) {
   const [himnos, setHimnos] = useState<Himno[] | null>(null);
   const [expandedCategories, setExpandedCategories] = useState<Set<number>>(new Set());
+  const [expandedAyudas, setExpandedAyudas] = useState(false);
+  const [selectedAyuda, setSelectedAyuda] = useState<string | null>(null);
   const [showSearchResults, setShowSearchResults] = useState(false);
   const [mySongs, setMySongs] = useState<UserSong[]>(() => getUserSongs());
   const [churchSongsById, setChurchSongsById] = useState<Map<string, { name: string; songs: UserSong[] }>>(new Map());
@@ -197,6 +201,10 @@ export function Home({ searchQuery, onSearchChange, onNavigate, navigate }: Home
       }
       return next;
     });
+  };
+
+  const toggleAyudas = () => {
+    setExpandedAyudas(prev => !prev);
   };
 
   const handleSearchFocus = () => {
@@ -479,15 +487,36 @@ export function Home({ searchQuery, onSearchChange, onNavigate, navigate }: Home
         )}
 
         {himnos !== null && (
-          <div class={styles.ayudasSection}>
-            <button
-              class={`${styles.ayudasBtn} ${styles[color]}`}
-              onClick={() => navigate('ayudas')}
-            >
-              <InfoIcon size={24} />
-              <span class={styles.ayudasBtnTitle}>Ayudas Litúrgicas</span>
-              <span class={styles.ayudasBtnSubtitle}>Credo, Padre Nuestro, Doxología y más</span>
-            </button>
+          <div class={styles.categories}>
+            <div class={styles.category}>
+              <button
+                class={`${styles.groupHeader} ${styles[color]}`}
+                onClick={toggleAyudas}
+              >
+                <span class={styles.groupTitle}>Ayudas Litúrgicas</span>
+                <span class={styles.groupRange}>{AYUDAS_LITURGICAS.length} textos</span>
+                <ChevronDownIcon
+                  size={20}
+                  className={`${styles.chevron} ${expandedAyudas ? styles.expanded : ''}`}
+                />
+              </button>
+
+              {expandedAyudas && (
+                <div class={styles.hymnList}>
+                  {AYUDAS_LITURGICAS.map(ayuda => (
+                    <button
+                      key={ayuda.id}
+                      class={`${styles.hymnCard} ${styles[color]}`}
+                      onClick={() => setSelectedAyuda(ayuda.id)}
+                    >
+                      <span class={styles.hymnNumber}>📖</span>
+                      <span class={styles.hymnTitle}>{ayuda.titulo}</span>
+                      {ayuda.referencia && <span class={styles.groupRange}>{ayuda.referencia}</span>}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         )}
 
@@ -497,6 +526,13 @@ export function Home({ searchQuery, onSearchChange, onNavigate, navigate }: Home
           </div>
         )}
       </main>
+
+      {selectedAyuda && (
+        <AyudaView
+          id={selectedAyuda}
+          onClose={() => setSelectedAyuda(null)}
+        />
+      )}
     </div>
   );
 }
