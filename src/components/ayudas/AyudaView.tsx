@@ -100,7 +100,7 @@ export function AyudaView({ id, onNavigateHome, returnTo, onClose }: AyudaViewPr
       </main>
 
       {showTv && (
-        <AyudaTvMode ayuda={ayuda} onClose={() => setShowTv(false)} color={color} theme={theme} />
+        <AyudaTvMode ayuda={ayuda} onClose={() => setShowTv(false)} theme={theme} />
       )}
     </div>
   );
