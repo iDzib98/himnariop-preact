@@ -122,6 +122,11 @@
   line-height: 1.4;
 }
 
+.mandamientoNum {
+  white-space: nowrap;
+  display: inline-block;
+}
+
 .spacer {
   height: var(--space-lg);
 }

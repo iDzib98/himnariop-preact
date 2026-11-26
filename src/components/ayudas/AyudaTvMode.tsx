@@ -43,7 +43,31 @@ export function AyudaTvMode({ ayuda, onClose, theme }: AyudaTvModeProps) {
   const contentSlides: string[][] = [];
   const nonEmptyLines = ayuda.texto.filter(l => l.trim() !== '');
 
-  // Split long paragraphs into smaller chunks
+  // Check if a chunk is just a number followed by a period (e.g., "2." or "10.")
+  const isLoneNumber = (text: string): boolean => {
+    return /^\d+\.\s*$/.test(text.trim());
+  };
+
+  // Merge any chunks that are just a number + period with adjacent chunks
+  const mergeLoneNumbers = (chunks: string[]): string[] => {
+    const result: string[] = [];
+    for (let i = 0; i < chunks.length; i++) {
+      if (isLoneNumber(chunks[i])) {
+        if (result.length > 0) {
+          result[result.length - 1] = result[result.length - 1] + ' ' + chunks[i];
+        } else if (i + 1 < chunks.length) {
+          chunks[i + 1] = chunks[i] + ' ' + chunks[i + 1];
+        } else {
+          result.push(chunks[i]);
+        }
+      } else {
+        result.push(chunks[i]);
+      }
+    }
+    return result;
+  };
+
+  // Split a long paragraph into smaller chunks
   const splitLongText = (text: string): string[] => {
     const est = estimateLines(text);
     if (est <= MAX_LINES_PER_SLIDE) return [text];
@@ -60,7 +84,7 @@ export function AyudaTvMode({ ayuda, onClose, theme }: AyudaTvModeProps) {
           result.push(trimmed);
         }
       }
-      return result;
+      return mergeLoneNumbers(result);
     }
 
     // Try splitting by commas, colons, or semicolons
@@ -78,11 +102,14 @@ export function AyudaTvMode({ ayuda, onClose, theme }: AyudaTvModeProps) {
         }
       }
       if (current.trim()) result.push(current.trim());
-      if (result.length > 1) return result;
+      if (result.length > 1) {
+        return mergeLoneNumbers(result);
+      }
     }
 
     // Last resort: split by character count
-    return splitByCharCount(text);
+    const charResult = splitByCharCount(text);
+    return mergeLoneNumbers(charResult);
   };
 
   const splitByCharCount = (text: string): string[] => {
@@ -251,9 +278,19 @@ export function AyudaTvMode({ ayuda, onClose, theme }: AyudaTvModeProps) {
     return (
       <div class={`${styles.slide} ${styles.verseSlide}`}>
         <div class={styles.verseContent}>
-          {chunk.map((line, i) => (
-            <p key={i} class={styles.slideLine}>{line}</p>
-          ))}
+          {chunk.map((line, i) => {
+            // Wrap mandamiento numbers (e.g., "2.", "10.") in nowrap span
+            const match = line.match(/^(\d+\.\s*)(.*)/);
+            if (match) {
+              return (
+                <p key={i} class={styles.slideLine}>
+                  <span class={styles.mandamientoNum}>{match[1]}</span>
+                  {match[2]}
+                </p>
+              );
+            }
+            return <p key={i} class={styles.slideLine}>{line}</p>;
+          })}
         </div>
       </div>
     );

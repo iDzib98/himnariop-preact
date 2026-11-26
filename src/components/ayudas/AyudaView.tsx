@@ -89,13 +89,21 @@ export function AyudaView({ id, onNavigateHome, returnTo, onClose }: AyudaViewPr
         )}
 
         <div class={styles.text}>
-          {ayuda.texto.map((linea, i) => (
-            linea === '' ? (
-              <div key={i} class={styles.spacer} />
-            ) : (
-              <p key={i} class={styles.line}>{linea}</p>
-            )
-          ))}
+          {ayuda.texto.map((linea, i) => {
+            const match = linea.match(/^(\d+\.\s*)(.*)/);
+            if (linea === '') {
+              return <div key={i} class={styles.spacer} />;
+            }
+            if (match) {
+              return (
+                <p key={i} class={styles.line}>
+                  <span class={styles.mandamientoNum}>{match[1]}</span>
+                  {match[2]}
+                </p>
+              );
+            }
+            return <p key={i} class={styles.line}>{linea}</p>;
+          })}
         </div>
       </main>
 

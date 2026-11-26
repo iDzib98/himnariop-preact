@@ -101,6 +101,11 @@
   text-align: left;
 }
 
+.mandamientoNum {
+  white-space: nowrap;
+  display: inline-block;
+}
+
 .bottomCenter {
   position: absolute;
   bottom: 0;
