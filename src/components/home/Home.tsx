@@ -439,6 +439,35 @@ export function Home({ searchQuery, onSearchChange, onNavigate, navigate }: Home
               ))}
             </div>
 
+            {/* Ayudas Litúrgicas - between Cantos and hymn categories */}
+            <div class={styles.category}>
+              <button
+                class={`${styles.groupHeader} ${styles[color]}`}
+                onClick={toggleAyudas}
+              >
+                <span class={styles.groupTitle}>Ayudas Litúrgicas</span>
+                <span class={styles.groupRange}>{AYUDAS_LITURGICAS.length} textos</span>
+                <ChevronDownIcon
+                  size={20}
+                  className={`${styles.chevron} ${expandedAyudas ? styles.expanded : ''}`}
+                />
+              </button>
+
+              {expandedAyudas && (
+                <div class={styles.hymnList}>
+                  {AYUDAS_LITURGICAS.map(ayuda => (
+                    <button
+                      key={ayuda.id}
+                      class={`${styles.hymnCard} ${styles[color]}`}
+                      onClick={() => setSelectedAyuda(ayuda.id)}
+                    >
+                      <span class={styles.hymnTitle}>{ayuda.titulo}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
             {/* Existing hymn categories */}
             {CATEGORIAS.map((categoria, catIndex) => (
               <div key={catIndex} class={styles.category}>
@@ -483,40 +512,6 @@ export function Home({ searchQuery, onSearchChange, onNavigate, navigate }: Home
                 ))}
               </div>
             ))}
-          </div>
-        )}
-
-        {himnos !== null && (
-          <div class={styles.categories}>
-            <div class={styles.category}>
-              <button
-                class={`${styles.groupHeader} ${styles[color]}`}
-                onClick={toggleAyudas}
-              >
-                <span class={styles.groupTitle}>Ayudas Litúrgicas</span>
-                <span class={styles.groupRange}>{AYUDAS_LITURGICAS.length} textos</span>
-                <ChevronDownIcon
-                  size={20}
-                  className={`${styles.chevron} ${expandedAyudas ? styles.expanded : ''}`}
-                />
-              </button>
-
-              {expandedAyudas && (
-                <div class={styles.hymnList}>
-                  {AYUDAS_LITURGICAS.map(ayuda => (
-                    <button
-                      key={ayuda.id}
-                      class={`${styles.hymnCard} ${styles[color]}`}
-                      onClick={() => setSelectedAyuda(ayuda.id)}
-                    >
-                      <span class={styles.hymnNumber}>📖</span>
-                      <span class={styles.hymnTitle}>{ayuda.titulo}</span>
-                      {ayuda.referencia && <span class={styles.groupRange}>{ayuda.referencia}</span>}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
           </div>
         )}
 
