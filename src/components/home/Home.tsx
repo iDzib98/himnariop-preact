@@ -360,7 +360,8 @@ export function Home({ searchQuery, onSearchChange, onNavigate, navigate }: Home
                 </button>
               </div>
 
-              {mySongs.length === 0 && churchSongsById.size === 0 && (
+              {mySongs.length === 0 &&
+                Array.from(churchSongsById.values()).every(g => g.songs.length === 0) && (
                 <p class={styles.helperText}>Aquí verás los cantos de tu iglesia. Puedes crear cantos y compartirlos con el botón +.</p>
               )}
 
