@@ -1,0 +1,203 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  user-select: none;
+}
+
+.topBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.stat {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: var(--surface-variant, rgba(0,0,0,0.06));
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.practiceBadge {
+  background: #f59e0b;
+  color: #111;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.actionBtn {
+  padding: 0.3rem 0.7rem;
+  border-radius: 6px;
+  border: 1px solid var(--outline, #ccc);
+  background: var(--surface, #fff);
+  color: var(--on-surface, #111);
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.actionBtn:disabled { opacity: 0.5; cursor: default; }
+
+.best { font-size: 0.85rem; opacity: 0.8; text-align: center; }
+.message { text-align: center; font-weight: 600; color: var(--primary, #6366f1); min-height: 1.2em; font-size: 0.9rem; }
+
+.playArea {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+@media (min-width: 768px) {
+  .playArea {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+  }
+}
+
+.gridWrap {
+  width: 100%;
+  max-width: min(100%, 560px);
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.gridContainer {
+  position: relative;
+  width: 100%;
+  touch-action: none;
+}
+
+.grid {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+}
+
+.dragLine {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cell {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: clamp(0.65rem, 2.2vw, 1rem);
+  background: var(--surface, #fff);
+  border: 1px solid var(--outline, #ddd);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.1s;
+  min-width: 28px;
+}
+
+.cell.selected {
+  background: var(--primary, #6366f1);
+  color: #fff;
+}
+
+.cell.found {
+  background: #22c55e;
+  color: #fff;
+}
+
+.wordList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: center;
+  align-content: flex-start;
+}
+
+@media (min-width: 768px) {
+  .wordList {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    min-width: 160px;
+    max-height: 560px;
+    overflow: auto;
+  }
+}
+
+.word {
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  background: var(--surface-variant, rgba(0,0,0,0.06));
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.wordFound {
+  background: #22c55e;
+  color: #fff;
+  text-decoration: line-through;
+  opacity: 0.9;
+}
+
+.empty {
+  padding: 2rem;
+  text-align: center;
+  opacity: 0.8;
+}
+
+.victory {
+  margin-top: 0.5rem;
+  padding: 1rem;
+  border-radius: 10px;
+  background: var(--surface-variant, rgba(99,102,241,0.08));
+  border: 1px solid var(--outline, #ddd);
+  text-align: center;
+}
+
+.victoryTitle { margin: 0 0 0.5rem 0; font-size: 1.3rem; }
+
+.victoryStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-bottom: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.practiceNote, .bestNote { font-size: 0.85rem; opacity: 0.85; margin-bottom: 0.25rem; }
+
+.victoryActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  margin-top: 0.75rem;
+}
+
+.primaryBtn, .secondaryBtn {
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+.primaryBtn { background: var(--primary, #6366f1); color: #fff; }
+.secondaryBtn { background: var(--surface, #fff); color: var(--on-surface, #111); border: 1px solid var(--outline, #ccc); }

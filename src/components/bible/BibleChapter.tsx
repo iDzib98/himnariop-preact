@@ -1,15 +1,22 @@
-import { useState, useEffect, useCallback } from 'preact/hooks';
+import { useState, useEffect, useCallback, useMemo } from 'preact/hooks';
 import { Fragment } from 'preact';
 import { fetchChapter } from '../../services/bibleApi';
 import { fixVerseBreaks } from '../../services/rvr1960Api';
 import { getBookById } from '../../data/books';
 import type { BibleVerse } from '../../services/bibleApi';
-import { ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon, CloseIcon, BibleIcon, StarIcon, StarFilledIcon, TvIcon, PrintIcon, ShareIcon } from '../ui/Icons';
+import type { GameMode, GameScore } from '../../types/game';
+import { ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon, CloseIcon, BibleIcon, StarIcon, StarFilledIcon, TvIcon, PrintIcon, ShareIcon, GameIcon } from '../ui/Icons';
 import { useSettings } from '../../hooks/useSettings';
 import { storage } from '../../services/storage';
 import { syncFavoritesAfterChange } from '../../services/cloudFavoritesService';
 import { BibleTvMode } from './BibleTvMode';
 import { AnnotationMarker } from '../ui/AnnotationMarker';
+import { GameModal } from '../game/GameModal';
+import { WordSearchGame } from '../game/WordSearchGame';
+import { Leaderboard } from '../game/Leaderboard';
+import { extractKeywords, generateWordSearch } from '../../services/gameGenerator';
+import { getBestScore as getLocalBest, saveBestScore as saveLocalBest } from '../../services/gameStorage';
+import { submitRankedScore } from '../../services/cloudGameService';
 import styles from './BibleChapter.module.css';
 
 interface BibleChapterProps {
@@ -28,6 +35,12 @@ export function BibleChapter({ bookId, chapter, onNavigate, returnTo, startVerse
   const [showChapterPicker, setShowChapterPicker] = useState(false);
   const [bibleFavorites, setBibleFavorites] = useState<string[]>(() => storage.getBibleFavorites());
   const [showTv, setShowTv] = useState(false);
+  const [showGame, setShowGame] = useState(false);
+  const [showLeaderboard, setShowLeaderboard] = useState(false);
+  const [gameMode, setGameMode] = useState<GameMode>('ranked');
+  const [puzzle, setPuzzle] = useState<ReturnType<typeof generateWordSearch> | null>(null);
+  const [gameBest, setGameBest] = useState<GameScore | null>(null);
+  const [gameKey, setGameKey] = useState(0);
   const { color, theme } = useSettings();
 
   const chapterKey = `biblia-${bookId}-${chapter}`;
@@ -44,6 +57,7 @@ export function BibleChapter({ bookId, chapter, onNavigate, returnTo, startVerse
   }, [chapterKey]);
 
   const book = getBookById(bookId);
+  const gameContextId = `bible-${bookId}-${chapter}`;
 
   useEffect(() => {
     if (!book) {
@@ -77,6 +91,30 @@ export function BibleChapter({ bookId, chapter, onNavigate, returnTo, startVerse
       });
   }, [bookId, chapter, startVerse, endVerse]);
 
+  const gameKeywords = useMemo(() => {
+    if (!verses) return [];
+    return extractKeywords(verses.map(v => v.text));
+  }, [verses]);
+
+  const canPlayGame = gameKeywords.length >= 4;
+
+  const openGame = (mode: GameMode) => {
+    if (!canPlayGame) return;
+    const seed = mode === 'ranked' ? gameContextId : `${gameContextId}:${Date.now()}:${Math.random().toString(36).slice(2)}`;
+    setPuzzle(generateWordSearch(gameKeywords, seed));
+    setGameMode(mode);
+    setGameBest(getLocalBest(gameContextId));
+    setShowLeaderboard(false);
+    setGameKey(k => k + 1);
+    setShowGame(true);
+  };
+
+  const handleGameScore = (score: GameScore) => {
+    const saved = saveLocalBest(score);
+    setGameBest(saved);
+    if (score.mode === 'ranked') submitRankedScore(score).catch(() => {});
+  };
+
   const handleShare = async () => {
     if (!verses || !book) return;
     const text = `${book.nombre} ${chapter}\n\n` + verses.map(v => `${v.verse}. ${v.text}`).join('\n');
@@ -107,7 +145,6 @@ export function BibleChapter({ bookId, chapter, onNavigate, returnTo, startVerse
   }
 
   const isReading = startVerse !== undefined || endVerse !== undefined;
-
   const prevChapter = chapter > 1 ? chapter - 1 : null;
   const nextChapter = chapter < book.chapters ? chapter + 1 : null;
 
@@ -206,6 +243,14 @@ export function BibleChapter({ bookId, chapter, onNavigate, returnTo, startVerse
               <button class={`${styles.actionBtn} ${styles.indigo}`} onClick={handleShare} title="Compartir">
                 <ShareIcon size={24} />
               </button>
+              <button
+                class={`${styles.actionBtn} ${styles.deepOrange}`}
+                onClick={() => openGame('ranked')}
+                title={canPlayGame ? 'Juego' : 'No hay suficientes palabras para jugar'}
+                disabled={!canPlayGame}
+              >
+                <GameIcon size={24} />
+              </button>
             </div>
 
             {verses.map(v => {
@@ -247,6 +292,33 @@ export function BibleChapter({ bookId, chapter, onNavigate, returnTo, startVerse
           </div>
         )}
       </main>
+
+      {showGame && puzzle && (
+        <GameModal
+          isOpen={showGame}
+          onClose={() => { setShowGame(false); setShowLeaderboard(false); }}
+          title={`Juego - ${book.nombre} ${chapter}`}
+        >
+          {showLeaderboard ? (
+            <div>
+              <button onClick={() => setShowLeaderboard(false)} style={{ marginBottom: '0.5rem' }}>← Volver al juego</button>
+              <Leaderboard contextId={gameContextId} />
+            </div>
+          ) : (
+            <WordSearchGame
+              key={gameKey}
+              puzzle={puzzle}
+              contextId={gameContextId}
+              mode={gameMode}
+              bestScore={gameBest}
+              onScore={handleGameScore}
+              onNewPractice={() => openGame('practice')}
+              onPlayRanked={() => openGame('ranked')}
+              onShowLeaderboard={() => setShowLeaderboard(true)}
+            />
+          )}
+        </GameModal>
+      )}
     </div>
   );
 }

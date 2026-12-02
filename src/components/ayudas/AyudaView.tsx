@@ -70,7 +70,7 @@ export function AyudaView({ id, onNavigateHome, returnTo, onClose }: AyudaViewPr
           </button>
         </div>
         <div class={styles.headerCenter}>
-          <span class={styles.title}>{ayuda.titulo}</span>
+          <span class={styles.headerTitle}>{ayuda.titulo}</span>
         </div>
         <div class={styles.headerRight}>
           <button class={styles.iconBtn} onClick={() => setShowTv(true)} title="Modo TV">

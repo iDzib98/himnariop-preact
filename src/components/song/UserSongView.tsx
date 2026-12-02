@@ -1,5 +1,6 @@
-import { useState, useEffect, useRef } from 'preact/hooks';
+import { useState, useEffect, useRef, useMemo } from 'preact/hooks';
 import type { UserSong } from '../../types/himno';
+import type { GameMode, GameScore } from '../../types/game';
 import { getUserSong, deleteUserSong } from '../../services/userSongStorage';
 import { getCloudSong, deleteCloudSong } from '../../services/cloudSongService';
 import { getCurrentUser } from '../../services/authService';
@@ -16,10 +17,17 @@ import {
   StarIcon,
   StarFilledIcon,
   MoreIcon,
+  GameIcon,
 } from '../ui/Icons';
 import { ShareSongDialog } from './ShareSongDialog';
 import { UserSongPdfViewer } from './UserSongPdfViewer';
 import { UserSongAudioPlayer } from './UserSongAudioPlayer';
+import { GameModal } from '../game/GameModal';
+import { WordSearchGame } from '../game/WordSearchGame';
+import { Leaderboard } from '../game/Leaderboard';
+import { extractKeywords, generateWordSearch } from '../../services/gameGenerator';
+import { getBestScore as getLocalBest, saveBestScore as saveLocalBest } from '../../services/gameStorage';
+import { submitRankedScore } from '../../services/cloudGameService';
 import styles from './UserSongView.module.css';
 
 interface UserSongViewProps {
@@ -35,6 +43,12 @@ export function UserSongView({ songId, onNavigate }: UserSongViewProps) {
   const [showPdf, setShowPdf] = useState(false);
   const [isFav, setIsFav] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
+  const [showGame, setShowGame] = useState(false);
+  const [showLeaderboard, setShowLeaderboard] = useState(false);
+  const [gameMode, setGameMode] = useState<GameMode>('ranked');
+  const [puzzle, setPuzzle] = useState<ReturnType<typeof generateWordSearch> | null>(null);
+  const [gameBest, setGameBest] = useState<GameScore | null>(null);
+  const [gameKey, setGameKey] = useState(0);
   const menuRef = useRef<HTMLDivElement>(null);
   const { color, theme } = useSettings();
   const user = getCurrentUser();
@@ -80,6 +94,32 @@ export function UserSongView({ songId, onNavigate }: UserSongViewProps) {
   }
 
   const isOwner = song && (song.ownerId === '' || song.ownerId === user?.uid);
+  const gameContextId = `song-${songId}`;
+
+  const gameKeywords = useMemo(() => {
+    if (!song) return [];
+    const lines = [song.titulo, song.intro, ...song.versos.flatMap(v => v.lineas), ...song.referencias, ...song.autores];
+    return extractKeywords(lines);
+  }, [song]);
+
+  const canPlayGame = gameKeywords.length >= 4;
+
+  const openGame = (mode: GameMode) => {
+    if (!song || !canPlayGame) return;
+    const seed = mode === 'ranked' ? gameContextId : `${gameContextId}:${Date.now()}:${Math.random().toString(36).slice(2)}`;
+    setPuzzle(generateWordSearch(gameKeywords, seed));
+    setGameMode(mode);
+    setGameBest(getLocalBest(gameContextId));
+    setShowLeaderboard(false);
+    setGameKey(k => k + 1);
+    setShowGame(true);
+  };
+
+  const handleGameScore = (score: GameScore) => {
+    const saved = saveLocalBest(score);
+    setGameBest(saved);
+    if (score.mode === 'ranked') submitRankedScore(score).catch(() => {});
+  };
 
   if (loading) {
     return (
@@ -200,6 +240,14 @@ export function UserSongView({ songId, onNavigate }: UserSongViewProps) {
           <button class={`${styles.actionBtn} ${styles.indigo}`} onClick={() => setShowShare(true)} title="Compartir">
             <ShareIcon size={24} />
           </button>
+          <button
+            class={`${styles.actionBtn} ${styles.deepOrange}`}
+            onClick={() => openGame('ranked')}
+            title={canPlayGame ? 'Juego' : 'No hay suficientes palabras para jugar'}
+            disabled={!canPlayGame}
+          >
+            <GameIcon size={24} />
+          </button>
         </div>
 
         {song.intro && <p class={styles.intro}>{song.intro}</p>}
@@ -235,6 +283,33 @@ export function UserSongView({ songId, onNavigate }: UserSongViewProps) {
 
         <div class={styles.spacer} />
       </main>
+
+      {showGame && puzzle && (
+        <GameModal
+          isOpen={showGame}
+          onClose={() => { setShowGame(false); setShowLeaderboard(false); }}
+          title={`Juego - ${song.titulo}`}
+        >
+          {showLeaderboard ? (
+            <div>
+              <button onClick={() => setShowLeaderboard(false)} style={{ marginBottom: '0.5rem' }}>← Volver al juego</button>
+              <Leaderboard contextId={gameContextId} />
+            </div>
+          ) : (
+            <WordSearchGame
+              key={gameKey}
+              puzzle={puzzle}
+              contextId={gameContextId}
+              mode={gameMode}
+              bestScore={gameBest}
+              onScore={handleGameScore}
+              onNewPractice={() => openGame('practice')}
+              onPlayRanked={() => openGame('ranked')}
+              onShowLeaderboard={() => setShowLeaderboard(true)}
+            />
+          )}
+        </GameModal>
+      )}
 
       {song.audioUrl && (
         <UserSongAudioPlayer audioUrl={song.audioUrl} color={color} />

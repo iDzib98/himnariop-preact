@@ -164,6 +164,32 @@
   font-weight: bold;
 }
 
+@media (pointer: coarse) {
+  .chapterBtn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 6px 10px;
+  }
+
+  .chapterPicker {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    padding: var(--space-md);
+    width: min(92vw, 340px);
+    min-width: 0;
+    max-height: 50vh;
+  }
+
+  .chapterOption {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    font-size: 1rem;
+  }
+}
+
 .main {
   padding-top: calc(64px + var(--space-md));
   padding-bottom: var(--space-xxl);

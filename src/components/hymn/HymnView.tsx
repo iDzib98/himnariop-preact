@@ -1,13 +1,20 @@
-import { useState, useEffect } from 'preact/hooks';
+import { useState, useEffect, useMemo } from 'preact/hooks';
 import { getHimno, getPdfUrl } from '../../services/api';
 import { storage } from '../../services/storage';
 import { cacheService } from '../../services/cache';
 import type { Himno } from '../../types/himno';
+import type { GameMode, GameScore } from '../../types/game';
 import { useSettings } from '../../hooks/useSettings';
 import { useFavorites } from '../../hooks/useFavorites';
 import { AudioPlayer } from './AudioPlayer';
 import { PdfViewer } from './PdfViewer';
 import { TvMode } from './TvMode';
+import { GameModal } from '../game/GameModal';
+import { WordSearchGame } from '../game/WordSearchGame';
+import { Leaderboard } from '../game/Leaderboard';
+import { extractKeywords, generateWordSearch } from '../../services/gameGenerator';
+import { getBestScore as getLocalBest, saveBestScore as saveLocalBest } from '../../services/gameStorage';
+import { submitRankedScore } from '../../services/cloudGameService';
 import {
   HomeIcon,
   ChevronLeftIcon,
@@ -18,7 +25,8 @@ import {
   QueueMusicIcon,
   PrintIcon,
   ShareIcon,
-  CloseIcon
+  CloseIcon,
+  GameIcon
 } from '../ui/Icons';
 import { BibleTooltip } from '../ui/BibleTooltip';
 import styles from './HymnView.module.css';
@@ -36,6 +44,12 @@ export function HymnView({ numero, onNavigateHome, returnTo }: HymnViewProps) {
   const [showPdf, setShowPdf] = useState(false);
   const [showTv, setShowTv] = useState(false);
   const [pdfAvailable, setPdfAvailable] = useState(false);
+  const [showGame, setShowGame] = useState(false);
+  const [showLeaderboard, setShowLeaderboard] = useState(false);
+  const [gameMode, setGameMode] = useState<GameMode>('ranked');
+  const [puzzle, setPuzzle] = useState<ReturnType<typeof generateWordSearch> | null>(null);
+  const [gameBest, setGameBest] = useState<GameScore | null>(null);
+  const [gameKey, setGameKey] = useState(0);
   const { color, theme } = useSettings();
   const { isFavorite, toggleFavorite } = useFavorites();
 
@@ -81,6 +95,34 @@ export function HymnView({ numero, onNavigateHome, returnTo }: HymnViewProps) {
       }
     })();
   }, [numero]);
+
+  const gameContextId = `hymn-${numero}`;
+
+  const gameKeywords = useMemo(() => {
+    if (!himno) return [];
+    const lines = [himno.titulo, himno.intro, ...himno.versos.flatMap(v => v.lineas), ...himno.referencias];
+    return extractKeywords(lines);
+  }, [himno]);
+
+  const canPlayGame = gameKeywords.length >= 4;
+
+  const openGame = (mode: GameMode) => {
+    if (!himno || !canPlayGame) return;
+    const seed = mode === 'ranked' ? gameContextId : `${gameContextId}:${Date.now()}:${Math.random().toString(36).slice(2)}`;
+    const p = generateWordSearch(gameKeywords, seed);
+    setPuzzle(p);
+    setGameMode(mode);
+    setGameBest(getLocalBest(gameContextId));
+    setShowLeaderboard(false);
+    setGameKey(k => k + 1);
+    setShowGame(true);
+  };
+
+  const handleGameScore = (score: GameScore) => {
+    const saved = saveLocalBest(score);
+    setGameBest(saved);
+    if (score.mode === 'ranked') submitRankedScore(score).catch(() => {});
+  };
 
   if (loading) {
     return (
@@ -181,6 +223,14 @@ export function HymnView({ numero, onNavigateHome, returnTo }: HymnViewProps) {
           <button class={`${styles.actionBtn} ${styles.indigo}`} onClick={handleShare} title="Compartir">
             <ShareIcon size={24} />
           </button>
+          <button
+            class={`${styles.actionBtn} ${styles.deepOrange}`}
+            onClick={() => openGame('ranked')}
+            title={canPlayGame ? 'Juego' : 'No hay suficientes palabras para jugar'}
+            disabled={!canPlayGame}
+          >
+            <GameIcon size={24} />
+          </button>
         </div>
 
         <p class={styles.intro}>{himno.intro}</p>
@@ -218,6 +268,33 @@ export function HymnView({ numero, onNavigateHome, returnTo }: HymnViewProps) {
 
         <div class={styles.spacer} />
       </main>
+
+      {showGame && puzzle && (
+        <GameModal
+          isOpen={showGame}
+          onClose={() => { setShowGame(false); setShowLeaderboard(false); }}
+          title={`Juego - Himno ${himno.numero}`}
+        >
+          {showLeaderboard ? (
+            <div>
+              <button class={styles.iconBtn} onClick={() => setShowLeaderboard(false)} style={{ marginBottom: '0.5rem' }}>← Volver al juego</button>
+              <Leaderboard contextId={gameContextId} />
+            </div>
+          ) : (
+            <WordSearchGame
+              key={gameKey}
+              puzzle={puzzle}
+              contextId={gameContextId}
+              mode={gameMode}
+              bestScore={gameBest}
+              onScore={handleGameScore}
+              onNewPractice={() => openGame('practice')}
+              onPlayRanked={() => openGame('ranked')}
+              onShowLeaderboard={() => setShowLeaderboard(true)}
+            />
+          )}
+        </GameModal>
+      )}
 
       <AudioPlayer key={himno.numero} himnoNumero={himno.numero} color={color} theme={theme} />
     </div>

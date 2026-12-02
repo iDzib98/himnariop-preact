@@ -1,0 +1,17 @@
+.container { width: 100%; }
+.title { margin: 0 0 0.5rem 0; font-size: 1.1rem; text-align: center; }
+.tabs { display: flex; gap: 0.5rem; justify-content: center; margin-bottom: 0.75rem; }
+.tab {
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--outline, #ccc);
+  background: var(--surface, #fff);
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.tab.active { background: var(--primary, #6366f1); color: #fff; border-color: transparent; }
+.loading, .empty { text-align: center; padding: 1rem; opacity: 0.8; }
+.table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.table th, .table td { padding: 0.4rem 0.35rem; text-align: left; border-bottom: 1px solid var(--outline, #eee); }
+.table th { font-weight: 600; opacity: 0.8; font-size: 0.8rem; }
+.name { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -6,6 +6,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.5.0',
+    date: '2026-12-01',
+    changes: [
+      'Sopa de letras interactiva en himnos, capítulos bíblicos y cantos, generada a partir del contenido',
+      'Botón de pista (con penalización), modo Reto rankeado y modo Práctica con tablero aleatorio (no rankea)',
+      'Panel de victoria con puntuación, tiempo, pistas y mejor marca personal',
+      'Ranking Top 10 por contexto: Sin pistas y Con pistas, sincronizado con Firebase',
+      'Títulos de Ayudas Litúrgicas ajustados en el encabezado para evitar desbordes en nombres largos',
+      'Botones de capítulos bíblicos con mayor área táctil en pantallas touch',
+      'Corrección: la leyenda de cantos se mantiene visible cuando las iglesias del usuario no tienen cantos aprobados',
+    ],
+  },
+  {
     version: '2.4.0',
     date: '2026-11-25',
     changes: [
@@ -106,4 +119,4 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
 ];
 
-export const APP_VERSION = '2.4.0';
+export const APP_VERSION = '2.5.0';
